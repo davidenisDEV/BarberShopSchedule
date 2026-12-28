@@ -1,28 +1,28 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#112c26"><title>Barbearia do João • Agenda</title>
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142133"><link rel="icon" href="/mark.svg"><title>Barbearia do João • Agenda</title>
 <link rel="stylesheet" href="/style.css">
-<header><div><svg width="54" height="54" viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="27" cy="27" r="26" stroke-width="1"/><circle cx="17" cy="36" r="5"/><circle cx="37" cy="36" r="5"/><path d="M21 33L39 12Q39 19 31 26M33 33L15 12Q15 19 23 26"/></svg><div><small>BARBEARIA</small><h1>do João</h1></div><a id="toggle" href="/?admin">Área do João</a></div></header>
+<header><div><img src="/mark.svg" width="64" height="94" alt=""><div><small>★ BARBEARIA ★</small><h1>do João</h1></div><a id="toggle" href="/?admin">Área do João</a></div></header>
 <main>
 <section id="client" hidden>
-<h2>Agende seu horário</h2><p>Segunda a sábado · 8h às 19h · Pausa das 12h às 13h<br>Uma hora por atendimento · Horário de Fortaleza</p>
+<h2>Escolha seu horário</h2><p>Segunda a sábado · 8h às 19h · Pausa das 12h às 13h<br>Uma hora por atendimento · Horário de Fortaleza</p>
 <form id="booking">
-<h3>1. Escolha o serviço</h3><div id="services" class="grid"></div>
-<h3>2. Quando você vem?</h3>
+<h3>Serviços</h3><div id="services" class="grid"></div>
+<h3>Dia e hora</h3>
 <div class="days" id="dates"></div>
 <label>Outra data<input type="date" id="date" required></label>
 <div class="grid slots" id="hours"></div>
-<h3>3. Seus dados</h3>
+<h3>Seu contato</h3>
 <label>Nome<input id="name" autocomplete="name" maxlength="50" minlength="2" required placeholder="Como podemos chamar você?"></label>
 <label>WhatsApp com DDD<input id="phone" type="tel" autocomplete="tel-national" maxlength="16" required placeholder="(85) 90000-0000"></label>
-<p>João usará esses dados para cuidar da sua reserva. Envie a mensagem no WhatsApp e aguarde a confirmação dele.</p>
+<p>João usará esses dados para cuidar da sua reserva. Aguarde a confirmação pelo WhatsApp.</p>
 <button class="primary" id="send" disabled>Escolha um horário</button>
 </form>
 </section>
-<section hidden id="success"><small>PEDIDO REGISTRADO</small><h2>Falta a confirmação</h2><p id="summary"></p><p>Se ainda não enviou, toque abaixo e pressione Enviar no WhatsApp. Aguarde a resposta do João.</p><a class="primary" id="wa">Abrir WhatsApp</a><a href="/">Voltar ao início</a></section>
+<section hidden id="success"><small>PEDIDO REGISTRADO</small><h2>Falta a confirmação</h2><p id="summary"></p><p id="notice">Se ainda não enviou, toque abaixo e pressione Enviar no WhatsApp. Aguarde a resposta do João.</p><a class="primary" id="wa">Abrir WhatsApp</a><a href="/">Voltar ao início</a></section>
 <section hidden id="admin"><h2>Agenda do João</h2>
 <form id="login"><label>Senha da barbearia<input type="password" autocomplete="current-password" id="pass" required></label><button class="primary">Entrar</button></form>
 <div hidden id="desk">
 <div class="row"><button id="prev" aria-label="Dia anterior">‹</button><input type="date" id="when" aria-label="Dia da agenda"><button id="next" aria-label="Próximo dia">›</button></div>
 <div class="row"><button id="today">Hoje</button><button id="refresh">Atualizar</button><button id="exit">Sair</button></div>
 <div id="stats" class="grid"></div><div id="list"></div></div></section>
-<p role="alert" id="error"></p><footer>Barbearia do João ・ Agenda de teste</footer>
+<p role="alert" id="error"></p><footer>✦  BARBEARIA DO JOÃO  ✦</footer>
 </main><script type="module" src="/app.js"></script></html>

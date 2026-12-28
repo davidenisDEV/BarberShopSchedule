@@ -1,4 +1,6 @@
 const $=id=>document.getElementById(id)
+const demo=new URLSearchParams(location.search).has('demo')
+let requestKey=crypto.randomUUID()
 const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10)
 const shift=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10)
 const br=d=>d.split('-').reverse().join('/')
@@ -20,8 +22,12 @@ function btn(parent,text,fn,active){
 }
 async function api(body){
  $('error').textContent=''
- const res=await fetch('/api/agenda',{method:'POST',headers:{'Content-Type':'application/json','X-Password':pwd},body:JSON.stringify(body)})
- const data=await res.json()
+ if(!navigator.onLine)throw Error('Sem internet. Reconecte e tente novamente.')
+ let res,data
+ try{
+ res=await fetch('/api/agenda',{method:'POST',signal:AbortSignal.timeout(16000),headers:{'Content-Type':'application/json','X-Password':pwd},body:JSON.stringify(body)})
+ data=await res.json()
+ }catch{throw Error('Conexão instável. Tente novamente com os mesmos dados.')}
  if(!res.ok)throw new Error(data.error)
  return data
 }
@@ -34,7 +40,7 @@ function render(){
  free.forEach(h=>btn($('hours'),h+'h',()=>{hour=h;render()},hour===h))
  if(!free.length)add($('hours'),'p','Sem horários livres. Escolha outro dia.')
  $('send').disabled=!hour
- $('send').textContent=hour?'Reservar às '+hour+'h · '+money(services[service][1])+' e abrir WhatsApp':'Escolha um horário'
+ $('send').textContent=hour?'Reservar às '+hour+'h · '+money(services[service][1])+(demo?' · Simular':''):'Escolha um horário'
 }
 async function load(){
  const rev=++revision
@@ -49,23 +55,38 @@ async function load(){
  }
  free=[]
  try{
-  const data=await api({action:'free',day:date.value})
+  const data=demo?{services:[['Corte',25],['Barba',15],['Corte + barba',35]],free:[9,10,14,15,17]}:await api({action:'free',day:date.value})
   if(rev!==revision)return
   services=data.services;free=data.free;render()
- }catch(e){if(rev===revision){$('hours').textContent='';fail(e)}}
+ }catch(e){if(rev===revision){$('hours').textContent='';btn($('hours'),'Recarregar',load);fail(e)}}
 }
 $('booking').onsubmit=async e=>{
  e.preventDefault()
  if(!hour||$('send').disabled)return
  const day=date.value
  const summary=services[service][0]+' · '+br(day)+' às '+hour+'h · '+money(services[service][1])
+ if(demo){$('client').hidden=true;$('success').hidden=false;$('success').querySelector('small').textContent='DEMONSTRAÇÃO';$('success').querySelector('h2').textContent='Simulação concluída';$('summary').textContent=summary;$('notice').textContent='Nenhum horário foi reservado.';$('wa').remove();$('success').querySelector('a').href='/?demo';scrollTo(0,0);return}
+ if($('name').value.trim().length<2)return fail(Error('Digite seu nome.'))
+ const phone=$('phone').value.replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'')
+ if(!/^\d{10,11}$/.test(phone))return fail(Error('Informe seu WhatsApp com DDD.'))
  $('booking').inert=true
+ $('send').disabled=true
+ $('send').textContent='Reservando…'
  try{
-  const {link}=await api({action:'book',day,hour,service,name:$('name').value,phone:$('phone').value})
+  const {link,notified,taken,free:available}=await api({action:'book',price:services[service][1],key:requestKey,day,hour,service,name:$('name').value,phone})
+  if(taken){
+   $('booking').inert=false;free=available;hour=null;render()
+   $('hours').prepend(Object.assign(document.createElement('p'),{textContent:'Essa vaga acabou de ser ocupada. Seus dados foram mantidos. Escolha outro horário.'}))
+   $('hours').scrollIntoView({block:'center'});return
+  }
   $('client').hidden=true;$('success').hidden=false
   $('summary').textContent=summary;$('wa').href=link
-  scrollTo(0,0);location.assign(link)
- }catch(e){$('booking').inert=false;await load();fail(e)}
+  scrollTo(0,0)
+  if(notified){
+   $('notice').textContent='Aviso encaminhado ao WhatsApp do João. Aguarde a confirmação dele.'
+   $('wa').textContent='Falar com João'
+  }else location.assign(link)
+ }catch(e){$('booking').inert=false;render();fail(e)}
 }
 async function agenda(action='list',id){
  if(!when.value)return
@@ -95,7 +116,15 @@ async function agenda(action='list',id){
   }
  }catch(e){fail(e)}finally{$('desk').inert=false;$('login').inert=false}
 }
-if(location.search.includes('admin')){
+if(demo){
+ $('toggle').remove()
+ $('client').querySelector('h2').textContent='Demonstração'
+ $('client').querySelector('p').textContent='Experimente escolher um horário fictício. Nenhuma reserva será feita.'
+ for(const id of ['name','phone']){$(id).required=false;$(id).parentElement.hidden=true}
+ $('booking').querySelector('p').remove()
+ $('booking').querySelectorAll('h3')[2].remove()
+}
+if(!demo&&location.search.includes('admin')){
  $('admin').hidden=false;$('toggle').href='/';$('toggle').textContent='Agendar'
  when.value=today()
  $('login').onsubmit=e=>{e.preventDefault();pwd=$('pass').value.trim();agenda()}

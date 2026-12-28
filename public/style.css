@@ -1,1 +1,21 @@
 *{box-sizing:border-box}body{margin:0;background:#f6f3eb;color:#112c26;font:16px/1.45 system-ui,sans-serif}header{background:#112c26;color:#fff9ef;border-bottom:4px solid #cb9349}header>div,main{max-width:610px;margin:auto;padding:22px 18px}header>div,.row,.days{display:flex;align-items:center;gap:9px}svg,header small{color:#f4c583}h1,h2{font: bold 34px/1 Georgia,serif;letter-spacing:-1px;margin:0}small{font:bold 11px system-ui;letter-spacing:3px}header a{margin-left:auto;color:inherit;font-size:14px}a{color:#155541;text-underline-offset:4px;display:inline-block;padding:12px 0}p,footer{color:#52665d;font-size:14px;margin:10px 0 16px}h3{font-size:17px;margin:24px 0 10px}button,input,.primary,article,.stat{background:#fffefb;border:1px solid #d9d6c9;border-radius:14px;font:inherit;color:inherit;padding:12px;min-width:0}button,.primary{cursor:pointer;min-height:48px;font-weight:600;touch-action:manipulation}button:disabled{opacity:.55;cursor:wait}input,.primary{display:block;width:100%;margin:5px 0 12px}label{font-size:14px;font-weight:600}input{font-size:16px;font-weight:400}button[aria-pressed=true],.primary{color:white;background:#115743;border-color:#115743}.primary{text-align:center;text-decoration:none;padding:16px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.slots{grid-template-columns:repeat(4,1fr)}.grid button,.stat{font-size:14px;padding:11px 2px;text-align:center}b{display:block;font-size:18px}.days{overflow:auto;padding-bottom:9px}.days button{flex:none;font-size:14px;min-width:65px}.row>*{flex:1}.row input{flex:4;margin:0;width:55%}.row{margin:12px 0}article{margin-top:12px;padding:16px;overflow-wrap:anywhere}article small{letter-spacing:1px;color:#77501e}article .row{flex-wrap:wrap;margin:0;font-size:14px}article button{min-width:90px}article button:first-child{background:#115743;color:white}.stat{background:#e4eddf;font-size:13px}.stat:last-child{background:#f7dfb6}#error:not(:empty){background:#ffe1d8;color:#832007;padding:14px;position:sticky;bottom:12px;border-radius:12px}footer{text-align:center;margin-top:30px}#hours p{grid-column:1/-1}#success{padding:24px 0}#success h2{margin-top:12px}
+:root{--ink:#152235;--gold:#e4b876;--red:#a32a2d}
+body{background:#efe9db;color:var(--ink);background-image:radial-gradient(#77543212 .8px,transparent 1px);background-size:5px 5px}
+header{background:radial-gradient(ellipse at top,#253950,#111a28);border:0;box-shadow:0 3px 10px #31251724}
+header:after{content:"";display:block;height:7px;background:repeating-linear-gradient(-55deg,#b53737 0 16px,#fff7e6 16px 25px,#26486c 25px 41px,#fff7e6 41px 50px);border-block:1px solid var(--gold)}
+header>div{padding-block:10px;gap:6px}
+header a{font-size:13px;text-decoration:none;padding:10px;border:1px solid #ead2aa77;border-radius:8px}
+header small{font-size:10px;letter-spacing:2px;color:var(--gold)}
+h1{font:italic bold clamp(30px,9vw,43px)/1.1 Georgia,serif;color:#fff5dd;text-shadow:1px 2px #7c3e31}
+h2{font-size:30px}h3{display:flex;gap:10px;align-items:center;text-transform:uppercase;font:bold 15px Georgia;letter-spacing:1.6px}
+h3:before{content:'✂';font-size:21px;color:var(--red)}h3:after{content:'';flex:1;border-block:1px solid #b49564;height:3px}
+p,footer{color:#484539}a{color:#8c2428}
+button,input,article,.stat{border-radius:9px;border-color:#cec2ad;background:#fffaf0;color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);color:#fff4db;border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink),inset 0 0 0 4px var(--gold)}
+.primary,article button:first-child{background:var(--red);color:white;border-color:#8e2729;border-radius:9px}
+#services b{margin-top:4px;color:var(--red);font:bold 22px Georgia}
+#services [aria-pressed=true] b{color:var(--gold)}
+.stat{background:#fffaeb}.stat:last-child{background:var(--ink);color:var(--gold)}
+article{border-left:5px solid var(--red)}.slots button{font-size:17px}
+footer{font-size:11px;letter-spacing:2px}.days{scrollbar-width:thin}
+@media(max-width:370px){header>div,main{padding-inline:11px}header img{width:46px}header small{letter-spacing:1px}.grid button{font-size:13px}}
