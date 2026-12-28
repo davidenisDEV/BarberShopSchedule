@@ -128,6 +128,13 @@ if(!demo&&location.search.includes('admin')){
  $('admin').hidden=false;$('toggle').href='/';$('toggle').textContent='Agendar'
  when.value=today()
  $('login').onsubmit=e=>{e.preventDefault();pwd=$('pass').value.trim();agenda()}
+ $('sync').onclick=async()=>{
+  $('sync').disabled=true
+  $('report').textContent='Sincronizando…'
+  try{$('report').textContent=(await api({action:'sync'})).message}
+  catch(e){$('report').textContent=e.message}
+  finally{$('sync').disabled=false}
+ }
  $('exit').onclick=()=>{sessionStorage.removeItem('joao');location.reload()}
  $('prev').onclick=()=>{when.value=shift(when.value||today(),-1);agenda()}
  $('next').onclick=()=>{when.value=shift(when.value||today(),1);agenda()}

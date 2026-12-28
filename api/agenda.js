@@ -1,3 +1,5 @@
+import {waitUntil} from '@vercel/functions'
+import {sync} from '../sheets.js'
 import {catalog} from '../catalog.js'
 import {notify} from '../notify.js'
 import {get,put} from '@vercel/blob'
@@ -32,21 +34,25 @@ export async function run(body,password,db=store,now=local()){
 }
 async function transaction(body,password,db,now){
  const {day,action,hour,id,service}=body
- const admin=['list','confirm','cancel','pay'].includes(action)
+ const admin=['sync','list','confirm','cancel','pay'].includes(action)
  if(admin){
   const secret=Buffer.from(process.env.ADMIN_PASSWORD||'')
   const input=Buffer.from(password||'')
   if(!secret.length||secret.length!==input.length||!timingSafeEqual(secret,input))error(401,'Senha incorreta.')
  }
+ if(action==='sync')return {message:await sync()}
  const today=now.slice(0,10)
  const date=new Date(day+'T12:00:00Z')
  if(typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day)||isNaN(date)||date.toISOString().slice(0,10)!==day)error(400,'Data inválida.')
  if(!admin&&(day<today||date-new Date(today+'T12:00:00Z')>30*86400000))error(400,'Escolha uma data nos próximos 30 dias.')
  const path='days/'+day+'.json'
- const [{rows,tag},{services,source}]=await Promise.all([db.read(path),admin?{}:catalog()])
+ const [{rows:all,tag},{services,source}]=await Promise.all([db.read(path),admin?{}:catalog()])
+ const rows=all.filter(r=>r.status!=='Cancelado')
+ const cancelled=all.filter(r=>r.status==='Cancelado')
  const save=async values=>{
-  try{await db.write(path,values,tag)}
+  try{await db.write(path,[...values,...cancelled],tag)}
   catch(e){if(e.status===409)e.retry=true;throw e}
+  if(db===store&&process.env.GOOGLE_SERVICE_ACCOUNT_JSON)waitUntil(sync().then(message=>console.info(message)))
  }
  const free=hours.filter(h=>date.getUTCDay()!==0&&(day>today||h>Number(now.slice(11,13)))&&!rows.some(r=>r.hour===h))
  if(action==='free')return {services,source,free}
@@ -61,7 +67,7 @@ async function transaction(body,password,db,now){
   if(rows.some(r=>r.phone===phone))error(409,'Este telefone já tem um horário no dia. Fale com João para alterar.')
   const [title,price]=services[service]
   if(body.price!==undefined&&body.price!==price)error(409,'O preço mudou. Recarregue a página para conferir antes de reservar.')
-  const row={id:randomUUID(),key,name,phone,title,price,hour,status:'Pendente'}
+  const row={id:randomUUID(),updated:new Date().toISOString(),key,name,phone,title,price,hour,status:'Pendente'}
   const shop=process.env.SHOP_PHONE
   if(!/^55\d{10,11}$/.test(shop))error(503,'WhatsApp indisponível.')
   await save([...rows,row])
@@ -73,7 +79,8 @@ async function transaction(body,password,db,now){
  if(action!=='list'){
   const row=rows.find(r=>r.id===id)
   if(!row||row.status==='Pago')error(409,'Atualize sua agenda.')
-  if(action==='cancel')rows.splice(rows.indexOf(row),1)
+  row.updated=new Date().toISOString()
+  if(action==='cancel')row.status='Cancelado'
   if(action==='confirm')row.status='Confirmado'
   if(action==='pay'){
    if(day>today||day===today&&row.hour>Number(now.slice(11,13)))error(400,'O atendimento ainda não começou.')
@@ -81,7 +88,7 @@ async function transaction(body,password,db,now){
   }
   await save(rows)
  }
- return {rows:rows.sort((a,b)=>a.hour-b.hour)}
+ return {rows:rows.filter(r=>r.status!=='Cancelado').sort((a,b)=>a.hour-b.hour)}
 }
 export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store')

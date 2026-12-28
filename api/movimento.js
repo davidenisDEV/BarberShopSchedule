@@ -2,7 +2,7 @@ import {get,list} from '@vercel/blob'
 export function totals(day,rows){
  const result=[]
  for(const title of ['Corte','Barba','Corte + barba']){
-  const group=rows.filter(r=>r.title===title)
+  const group=rows.filter(r=>r.title===title&&r.status!=='Cancelado')
   if(!group.length)continue
   const count=status=>group.filter(r=>r.status===status).length
   result.push([day,title,group.length,count('Pendente'),count('Confirmado'),count('Pago')].join(','))

@@ -9,7 +9,7 @@ Agenda móvel para uma barbearia de bairro com uma cadeira. O cliente escolhe se
 1. Escolha o serviço e o dia. Toque em uma hora livre, informe nome e WhatsApp com DDD e reserve.
 2. Se abrir o WhatsApp, toque em **Enviar**. A reserva já está pendente na agenda. Aguarde a resposta do barbeiro.
 3. No painel, selecione o dia e use **Atualizar**. Confirme o pedido e use o link do WhatsApp para responder ao cliente.
-4. **Cancelar** exclui o pedido e libera a vaga. **Recebi** marca o serviço integral como pago a partir do início do atendimento. O total diário soma apenas pagamentos registrados. Não há cobrança bancária.
+4. **Cancelar** arquiva o pedido como cancelado e libera a vaga. **Recebi** marca o serviço integral como pago a partir do início do atendimento. O total diário soma apenas pagamentos registrados. Não há cobrança bancária.
 5. Em aparelhos compartilhados, toque em **Sair** para remover a senha da sessão da aba.
 
 O modo de demonstração usa horários fictícios e não solicita telefone nem grava pedidos.
@@ -45,11 +45,22 @@ Configure as variáveis no servidor. Não coloque segredos em arquivos públicos
 
 ## Google Sheets
 
-A primeira aba (gid 0) fornece os preços em B2 a B4, na ordem Corte, Barba e Corte + barba. Use valores inteiros positivos. A leitura exige acesso por link. O catálogo mantém cache de um minuto e recorre aos últimos valores em memória ou aos preços locais de catalog.js se a consulta falhar.
+A primeira aba (gid 0) fornece os preços em B2 a B4, na ordem Corte, Barba e Corte + barba. Use valores inteiros positivos. Para planilhas restritas, configure a conta de serviço descrita abaixo. O catálogo mantém cache de um minuto e recorre aos últimos valores em memória ou aos preços locais de catalog.js se a consulta falhar.
 
 A aba Movimento usa IMPORTDATA para ler /api/movimento?key=CHAVE a partir da URL publicada. A aba Resumo soma as contagens por serviço. O Google controla a frequência de atualização. Não edite as linhas importadas. O relatório reconstrói o estado atual de cada dia, excluindo cancelados. Não é um histórico de alterações.
 
 Quem possui o link da planilha pode consultar as contagens e a fórmula. O relatório não inclui nome, telefone, hora individual, valores recebidos ou credenciais da agenda. Nunca reutilize REPORT_KEY para outro acesso.
+
+## Base restrita de agendamentos
+
+O Blob privado é a fonte operacional e evita reservas duplicadas. A aba Agendamentos recebe uma cópia para análise com ID, data, hora, cliente, WhatsApp, serviço, preço, situação, recebido e última atualização. Inclui cancelamentos feitos a partir desta versão. Não altere a aba manualmente. A sincronização substitui A2:J.
+
+1. Defina o acesso geral da planilha como Restrito. Mantenha somente usuários individuais autorizados.
+2. No Google Cloud, habilite as APIs Sheets e Drive para uma conta de serviço dedicada. Compartilhe apenas a planilha do projeto como editora com o client_email dessa conta.
+3. Na Vercel do projeto, salve o JSON completo em GOOGLE_SERVICE_ACCOUNT_JSON como variável sensível de produção. Não compartilhe a chave em chat ou código. Faça novo deploy.
+4. No painel, abra Planilha de análise e toque em Sincronizar histórico. Confira a aba Agendamentos. Cada alteração dispara nova sincronização em segundo plano. Se houver falha ou gravações simultâneas, o botão permite reconstruir o relatório.
+
+Se a verificação de permissões falhar ou apontar acesso por link, domínio ou grupo, a cópia é bloqueada. Não reabra o acesso após gravar dados pessoais. Para outra planilha, ajuste também o identificador interno da aba Agendamentos (102 em sheets.js).
 
 ## Aviso ao barbeiro
 

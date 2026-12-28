@@ -42,3 +42,11 @@ test('avisos e relatório não divulgam dados do cliente na planilha',async()=>{
  assert.deepEqual(body.template.components[0].parameters.map(x=>x.text),['Exemplo','Corte','28/12/2026','15h',row.phone])
  assert.deepEqual(totals('2026-12-28',[row]),['2026-12-28,Corte,1,0,0,1'])
 })
+import {privateAccess,record} from './sheets.js'
+test('bloqueia exportação pública e separa pagamento de pedido',()=>{
+ assert.equal(privateAccess({permissions:[{type:'anyone'},{type:'user'}]}),false)
+ assert.equal(privateAccess({permissions:[{type:'domain'}]}),false)
+ assert.equal(privateAccess({permissions:[{type:'user'}]}),true)
+ assert.equal(record('2026-12-29',{status:'Cancelado',price:25})[8],0)
+ assert.equal(record('2026-12-29',{status:'Pago',price:25})[8],25)
+})
